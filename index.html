@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b1020">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="StudyAI">
+  <meta name="description" content="StudyAI — помощник для школьных заданий">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icon-180.png">
+  <link rel="icon" href="icon-192.png">
+  <title>StudyAI</title>
+  <style>
+    :root{color-scheme:dark;--bg:#0b1020;--panel:#171f33;--line:#293451;--muted:#8f9ab2;--text:#f5f6fb;--purple:#8e75ff}
+    *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+    .app{max-width:680px;margin:auto;min-height:100dvh;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 16px env(safe-area-inset-bottom)}
+    header{display:flex;align-items:center;justify-content:space-between;padding:13px 4px 16px;border-bottom:1px solid #202941}
+    .brand{display:flex;align-items:center;gap:10px}.logo{width:42px;height:42px;border-radius:14px;background:#755be8;display:grid;place-items:center;font-size:23px}
+    .brand strong{font-size:19px}.brand small{display:block;color:var(--muted);font-size:11px;margin-top:2px}
+    .pill{border:1px solid #39315f;background:#25213c;color:#c9bbff;border-radius:30px;padding:8px 12px;font-size:11px;font-weight:800}
+    main{flex:1;padding:20px 0 24px}.eyebrow{font-size:10px;letter-spacing:1.5px;color:#ae9cff;font-weight:800}
+    h1{font-size:35px;line-height:1.08;margin:12px 0}.intro{color:#9ba6be;font-size:14px;line-height:1.5;max-width:370px}
+    .usage,.selector,.subjects button,.answer,.composer{background:var(--panel);border:1px solid var(--line);border-radius:17px}
+    .usage{padding:15px;margin:22px 0}.usage-top{display:flex;justify-content:space-between;gap:8px;font-size:13px;font-weight:700}.usage-top span:last-child{color:#b9a7ff}
+    .bar{height:6px;background:#303a54;border-radius:9px;margin:12px 0 9px;overflow:hidden}.bar i{display:block;height:100%;background:var(--purple);width:0}
+    .muted{font-size:11px;color:var(--muted);line-height:1.5}
+    h2{font-size:15px;margin:22px 0 11px}
+    .selector{width:100%;padding:13px;display:flex;align-items:center;gap:11px;color:var(--text);text-align:left}
+    .model-icon{width:38px;height:38px;border-radius:12px;background:#292443;display:grid;place-items:center;color:#c5b6ff;font-size:20px}
+    .model-info{flex:1}.model-info b{display:block;font-size:13px;margin-bottom:4px}.model-menu{display:none;margin-top:8px;overflow:hidden;border-radius:14px;border:1px solid var(--line);background:var(--panel)}
+    .model-menu button{width:100%;padding:13px;background:none;border:0;border-bottom:1px solid var(--line);color:var(--text);text-align:left}
+    .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.subjects button{min-height:76px;color:#e1e4ee;font-size:11px;font-weight:650;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
+    .subjects span{font-size:20px;color:#b9a7ff}
+    .answer{display:none;padding:15px;margin-top:18px;line-height:1.55;font-size:14px;white-space:pre-wrap}
+    .answer b{display:block;color:#c4b5fd;margin-bottom:8px}
+    .composer-wrap{position:sticky;bottom:0;padding:10px 0 calc(9px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 18%)}
+    .composer{display:flex;align-items:center;padding:7px 9px;gap:8px}.composer textarea{flex:1;min-width:0;resize:none;border:0;outline:0;background:transparent;color:var(--text);font:14px inherit;max-height:100px;padding:9px 0}
+    .composer button{border:0}.attach{background:none;color:#c4b5fd;font-size:22px;padding:5px}.send{width:38px;height:38px;border-radius:13px;background:#755be8;color:white;font-size:20px}
+    .foot{text-align:center;color:#69748c;font-size:10px;margin:7px 0 0}
+    .notice{background:#201d37;border:1px solid #413768;border-radius:13px;padding:12px;color:#d8d0ff;font-size:12px;line-height:1.45;margin-top:16px}
+    button{cursor:pointer}
+  </style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand"><div class="logo">🎓</div><div><strong>StudyAI</strong><small>Твой помощник в учёбе</small></div></div>
+    <div class="pill" id="plan">FREE</div>
+  </header>
+  <main>
+    <div class="eyebrow">УЧЁБА СТАНОВИТСЯ ПРОЩЕ</div>
+    <h1>Привет! Что<br>будем решать?</h1>
+    <p class="intro">Отправь вопрос или задание. StudyAI поможет разобраться и объяснит решение.</p>
+
+    <section class="usage">
+      <div class="usage-top"><span id="tier">Бесплатный тариф</span><span id="counter">0/10 запросов</span></div>
+      <div class="bar"><i id="progress"></i></div>
+      <div class="muted">10 запросов в день · Plus — 990 ₸/месяц (пока демонстрационный тариф)</div>
+    </section>
+
+    <h2>Выбери ИИ</h2>
+    <button class="selector" id="modelButton">
+      <div class="model-icon">✧</div><div class="model-info"><b id="modelName">Автовыбор</b><div class="muted" id="modelDesc">Подберём подходящую модель</div></div><span>⌄</span>
+    </button>
+    <div class="model-menu" id="modelMenu">
+      <button data-id="auto">Автовыбор <div class="muted">Подбор доступной модели</div></button>
+      <button data-id="gemini">Gemini <div class="muted">Подключается через Gemini API</div></button>
+      <button data-id="openai">ChatGPT <div class="muted">Нужен отдельный API-доступ</div></button>
+      <button data-id="grok">Grok <div class="muted">Нужен отдельный API-доступ</div></button>
+    </div>
+
+    <h2>Школьные предметы</h2>
+    <div class="grid subjects">
+      <button data-subject="Математика"><span>∑</span>Математика</button>
+      <button data-subject="Физика"><span>⚛</span>Физика</button>
+      <button data-subject="Химия"><span>⚗</span>Химия</button>
+      <button data-subject="История"><span>▤</span>История</button>
+      <button data-subject="Языки"><span>文</span>Языки</button>
+      <button data-subject="Биология"><span>♧</span>Биология</button>
+    </div>
+    <div class="notice">Это пока демонстрационная версия интерфейса. Для настоящих ответов нужно безопасно подключить сервер и API нейросети. Здесь пока не работают ИИ-запросы, загрузка фото и оплата.</div>
+    <div class="answer" id="answer"><b>StudyAI</b><span id="answerText"></span></div>
+  </main>
+  <div class="composer-wrap">
+    <div class="composer">
+      <button class="attach" id="photo" aria-label="Добавить фото">＋</button>
+      <textarea id="question" rows="1" placeholder="Напиши вопрос или задание..."></textarea>
+      <button class="send" id="send" aria-label="Отправить">↑</button>
+    </div>
+    <div class="foot">Проверяй важные ответы: ИИ иногда ошибается.</div>
+  </div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+let used=Number(localStorage.getItem("studyai-used")||0);
+let day=localStorage.getItem("studyai-day");
+const today=new Date().toISOString().slice(0,10);
+if(day!==today){used=0;localStorage.setItem("studyai-day",today);localStorage.setItem("studyai-used","0")}
+function update(){ $("counter").textContent=`${used}/10 запросов`; $("progress").style.width=(used*10)+"%"; }
+update();
+$("modelButton").onclick=()=>{$("modelMenu").style.display=$("modelMenu").style.display==="block"?"none":"block"};
+document.querySelectorAll("#modelMenu button").forEach(b=>b.onclick=()=>{
+ const names={auto:["Автовыбор","Подбор доступной модели"],gemini:["Gemini","Подключается через Gemini API"],openai:["ChatGPT","Нужен отдельный API-доступ"],grok:["Grok","Нужен отдельный API-доступ"]};
+ $("modelName").textContent=names[b.dataset.id][0];$("modelDesc").textContent=names[b.dataset.id][1];$("modelMenu").style.display="none";
+});
+document.querySelectorAll("[data-subject]").forEach(b=>b.onclick=()=>{$("question").value=`Помоги с заданием по предмету ${b.dataset.subject}: `;$("question").focus()});
+$("send").onclick=()=>{
+ const q=$("question").value.trim();if(!q)return;
+ if(used>=10){alert("Бесплатный лимит на сегодня исчерпан.");return}
+ used++;localStorage.setItem("studyai-used",String(used));update();
+ $("answer").style.display="block";
+ $("answerText").textContent="Это демонстрационная версия StudyAI. Настоящий ответ появится после подключения серверного API нейросети. Текст задания принят только в этом интерфейсе.";
+ $("question").value="";
+};
+$("photo").onclick=()=>alert("Загрузка фото будет добавлена при подключении следующего этапа.");
+if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));}
+</script>
+</body>
+</html>
